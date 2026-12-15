@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { getSeasonForDay } from '../engine/seasons';
 import { EmojiIcon } from './EmojiIcon';
+import { HomeLink } from './HomeLink';
 
 export type SeasonTransitionVariant = 'passed' | 'failed' | 'victory';
 
@@ -95,6 +96,7 @@ export function SeasonTransitionModal({
           />
         )}
         <EventsUnlockTease variant={variant} show={showEventsUnlockTease} />
+        <RunEndHomeLink variant={variant} currentDay={currentDay} />
       </div>
     </div>
   );
@@ -108,6 +110,18 @@ function EventsUnlockTease({ variant, show }: { variant: SeasonTransitionVariant
     <p className="font-pixel text-caption text-farm-gold leading-relaxed">
       <EmojiIcon>🧳</EmojiIcon> Word of your farm is spreading — from your next run, visitors will arrive with offers.
     </p>
+  );
+}
+
+/** 030 (D1) — only on the variants that end the run; `passed` is mid-run. */
+function RunEndHomeLink({ variant, currentDay }: { variant: SeasonTransitionVariant; currentDay: number }) {
+  if (variant === 'passed') return null;
+  return (
+    <HomeLink
+      surface="season_modal"
+      outcome={variant === 'victory' ? 'won' : 'season_failed'}
+      dayReached={currentDay}
+    />
   );
 }
 

@@ -370,8 +370,18 @@ function loadState(): GameState {
   }
 }
 
+/**
+ * Never throws (records.ts pattern). 030 (D2): inside itch.io's cross-site iframe,
+ * a browser that blocks third-party storage (Chrome incognito, strict tracking
+ * protection) throws on `localStorage`; unguarded, that crashed the game on its
+ * first state change. The run then simply doesn't persist across a reload.
+ */
 function saveState(state: GameState): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, state }));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, state }));
+  } catch {
+    // Storage full or disabled — non-fatal; the run simply won't persist.
+  }
 }
 
 export interface EndOfRunRecap {

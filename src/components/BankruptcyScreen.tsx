@@ -3,6 +3,7 @@ import { getSeasonForDay } from '../engine/seasons';
 import { MedalBadge } from './MedalBadge';
 import { Coin } from './Coin';
 import { EmojiIcon } from './EmojiIcon';
+import { HomeLink } from './HomeLink';
 import type { DailyLogEntry, RunDayRecord } from '../engine/types';
 import { DEATH_TITLES, deriveEvidenceLine, deriveInsight, type DeathCauseId } from '../engine/runPostMortem';
 import type { Medal } from '../engine/medals';
@@ -107,6 +108,10 @@ export function BankruptcyScreen({
       </p>
 
       <MedalBadge medal={medal} />
+
+      {/* 030 (D1) — the last line of the result header, ahead of the stats: this page
+          always scrolls at 375px, and the link must be visible without scrolling. */}
+      <HomeLink surface="bankruptcy_screen" outcome="bankrupt" dayReached={daysPlayed} />
 
       <div className="flex flex-col gap-3 w-full max-w-xs">
         <StatRow

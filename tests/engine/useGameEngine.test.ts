@@ -79,6 +79,16 @@ describe('useGameEngine — localStorage persistence (US5)', () => {
     expect(saved.state.currentDay).toBe(2);
   });
 
+  it('keeps playing when the save write throws (030 — itch.io iframe with storage blocked)', () => {
+    const { result } = renderHook(() => useGameEngine());
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Access is denied for this document.', 'SecurityError');
+    });
+    expect(() => act(() => { result.current.buySeed('radish', 1); })).not.toThrow();
+    expect(() => act(() => { result.current.nextDay(); })).not.toThrow();
+    expect(result.current.state.currentDay).toBe(2);
+  });
+
   it('saves state to localStorage after buySeed', () => {
     const { result } = renderHook(() => useGameEngine());
 

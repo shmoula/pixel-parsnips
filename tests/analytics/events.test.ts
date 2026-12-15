@@ -61,6 +61,10 @@ describe('events schema', () => {
     expect(EVENT_VERSIONS.credits_viewed).toBe(1);
   });
 
+  it('declares home_link_clicked at version 1 (030 D1)', () => {
+    expect(EVENT_VERSIONS.home_link_clicked).toBe(1);
+  });
+
   it('bumps run_ended to 2 for the F9 death-cause property', () => {
     expect(EVENT_VERSIONS.run_ended).toBe(2);
   });

@@ -17,6 +17,8 @@ export const ANALYTICS_SCHEMA_VERSION = 1;
 export type MilestoneId = 'first_plot_unlocked' | 'season_2_reached';
 export type RunOutcome = 'bankrupt' | 'season_failed' | 'won';
 export type SeasonOutcome = 'season_passed' | 'season_failed' | 'season_4_won';
+/** 030 — the run-ending UI a `home_link_clicked` came from. */
+export type HomeLinkSurface = 'bankruptcy_screen' | 'season_modal';
 
 /** Tutorial steps that appear in the funnel — every step except the terminal 'done'. */
 export type OnboardingFunnelStep = Exclude<OnboardingStep, 'done'>;
@@ -122,6 +124,12 @@ export interface EventPropsMap {
   first_harvest_collected: { day: number; coin_balance_after: number; harvest_count: number };
   /** 024 — the asset-attribution modal was opened from the game menu. */
   credits_viewed: Record<string, never>;
+  /**
+   * 030 (D1) — the "More small games that end →" link to the itch.io creator page was
+   * clicked on a screen that ends a run. Divided by players, it is the follow funnel's
+   * first step, which is otherwise only countable by hand on itch.io.
+   */
+  home_link_clicked: { surface: HomeLinkSurface; outcome: RunOutcome; day_reached: number };
 }
 
 export type AnalyticsEventName = keyof EventPropsMap;
@@ -150,6 +158,7 @@ export const EVENT_VERSIONS: Record<AnalyticsEventName, number> = {
   first_plant_placed: 1,
   first_harvest_collected: 1,
   credits_viewed: 1,
+  home_link_clicked: 1,
 };
 
 export function buildDayCompletedProps(
