@@ -99,6 +99,23 @@ describe('HomeLink on run-ending screens (030 D1)', () => {
     });
   });
 
+  it('tracks a middle-click (auxclick, button 1), which opens the link without a click event', () => {
+    renderBankruptcy({ daysPlayed: 9 });
+    fireEvent(homeLink(), new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 }));
+    expect(track).toHaveBeenCalledTimes(1);
+    expect(track).toHaveBeenCalledWith('home_link_clicked', {
+      surface: 'bankruptcy_screen',
+      outcome: 'bankrupt',
+      day_reached: 9,
+    });
+  });
+
+  it('ignores a right-button auxclick, which only opens the context menu', () => {
+    renderBankruptcy();
+    fireEvent(homeLink(), new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 2 }));
+    expect(track).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['failed', 20, 'season_failed'],
     ['victory', 80, 'won'],

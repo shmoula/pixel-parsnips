@@ -82,4 +82,16 @@ describe('findAbsoluteRefs', () => {
       '<script src="./assets/b.js"></script><a href="https://x.test/">x</a><link href="//cdn.test/c.css">';
     expect(findAbsoluteRefs(html)).toEqual(['/favicon.svg', '/assets/a.js']);
   });
+
+  it('catches single-quoted, unquoted and spaced attributes, in any case', () => {
+    const html =
+      "<a href='/outside'>x</a><img src=/img.png alt=x><script SRC = \"/c.js\"></script>" +
+      "<link href = '/d.css'><img src='./ok.png'><img src=./ok2.png>";
+    expect(findAbsoluteRefs(html)).toEqual(['/outside', '/img.png', '/c.js', '/d.css']);
+  });
+
+  it('never flags protocol-relative URLs, whatever the quoting', () => {
+    const html = `<script src="//a.test/x.js"></script><script src='//b.test/y.js'></script><img src=//c.test/z.png>`;
+    expect(findAbsoluteRefs(html)).toEqual([]);
+  });
 });

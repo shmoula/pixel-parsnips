@@ -60,7 +60,7 @@ Not `passed`: that variant is mid-run.
   screen.
 - FR-1.3 It sits on the same screen as the result and is **visible without scrolling at a
   375 × 667 viewport** on all three screens. It is not in the gear menu.
-- FR-1.4 Clicking it tracks `home_link_clicked`:
+- FR-1.4 Opening it (primary click, keyboard, or middle-click via `auxclick`) tracks `home_link_clicked`:
 
   | Property | Type | Value |
   |---|---|---|
@@ -87,7 +87,9 @@ enough to fit, so the link is the card's last line, under the action buttons.
   (Chrome incognito, strict tracking protection) throws on `localStorage`; every other
   write in the codebase already swallows that, but the game-state save did not, which
   would crash the game on the first state change inside itch's embed. The game is then
-  playable but forgets the run on reload.
+  playable but forgets the run on reload. A run whose ending failed to save is not added
+  to the personal records (the end screen still shows its recap): otherwise a reload
+  restores the pre-ending snapshot and the same run is counted twice.
 - FR-2.5 `docs/itch-build.md` covers the upload settings, the in-embed check-list, and a
   `butler push` command for when the project exists.
 - `dist-itch/` and `release/` are git-ignored.

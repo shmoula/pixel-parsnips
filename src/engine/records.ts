@@ -57,7 +57,10 @@ function saveRecords(r: PersonalBests): void {
  * Loads current records, computes new maxes, persists, and reports which
  * stats beat their prior record.
  */
-export function recordRunEnd(state: GameState): {
+export function recordRunEnd(
+  state: GameState,
+  { persist = true }: { persist?: boolean } = {},
+): {
   records: PersonalBests;
   newBests: Set<keyof PersonalBests>;
 } {
@@ -93,6 +96,8 @@ export function recordRunEnd(state: GameState): {
     if (candidates[key] > prior[key]) newBests.add(key);
   }
 
-  saveRecords(next);
+  // 030 — `persist: false` computes the recap without writing it (see useGameEngine:
+  // a run whose ending failed to save must not be counted, or a reload counts it twice).
+  if (persist) saveRecords(next);
   return { records: next, newBests };
 }

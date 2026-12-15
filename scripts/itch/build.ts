@@ -32,9 +32,14 @@ function listFiles(dir: string): string[] {
   });
 }
 
-/** Any `src="/…"` or `href="/…"` (but not `//host`) would 404 under itch's subpath. */
+/** A `src` / `href` attribute and its value: double-quoted, single-quoted or unquoted. */
+const URL_ATTR = /\b(?:src|href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi;
+
+/** Any root-absolute `src` / `href` (`/…`, not `//host`) would 404 under itch's subpath. */
 export function findAbsoluteRefs(html: string): string[] {
-  return [...html.matchAll(/\b(?:src|href)="(\/(?!\/)[^"]*)"/g)].map(m => m[1]);
+  return [...html.matchAll(URL_ATTR)]
+    .map(m => m[1] ?? m[2] ?? m[3])
+    .filter(value => value.startsWith('/') && !value.startsWith('//'));
 }
 
 async function main(): Promise<void> {

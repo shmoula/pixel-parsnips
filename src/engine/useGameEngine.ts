@@ -371,16 +371,19 @@ function loadState(): GameState {
 }
 
 /**
- * Never throws (records.ts pattern). 030 (D2): inside itch.io's cross-site iframe,
- * a browser that blocks third-party storage (Chrome incognito, strict tracking
- * protection) throws on `localStorage`; unguarded, that crashed the game on its
- * first state change. The run then simply doesn't persist across a reload.
+ * Never throws (records.ts pattern); returns whether the save landed. 030 (D2):
+ * inside itch.io's cross-site iframe, a browser that blocks third-party storage
+ * (Chrome incognito, strict tracking protection) throws on `localStorage`;
+ * unguarded, that crashed the game on its first state change. The run then simply
+ * doesn't persist across a reload.
  */
-function saveState(state: GameState): void {
+function saveState(state: GameState): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, state }));
+    return true;
   } catch {
     // Storage full or disabled — non-fatal; the run simply won't persist.
+    return false;
   }
 }
 
@@ -437,6 +440,9 @@ export interface GameEngineHook {
 export function useGameEngine(): GameEngineHook {
   const [state, setState] = useState<GameState>(() => loadState());
   const hasHydratedRef = useRef(false);
+  // 030 — whether the latest state change was saved. Read by the run-end effect,
+  // which is declared after the save effect and so runs after it in the same commit.
+  const lastSaveOkRef = useRef(true);
   const [endOfRunRecap, setEndOfRunRecap] = useState<EndOfRunRecap | null>(null);
   const prevPhaseRef = useRef<GameState['phase']>(state.phase);
 
@@ -475,7 +481,7 @@ export function useGameEngine(): GameEngineHook {
       hasHydratedRef.current = true;
       return;
     }
-    saveState(state);
+    lastSaveOkRef.current = saveState(state);
   }, [state]);
 
   // Fire recordRunEnd on the first terminal-phase transition per run.
@@ -492,7 +498,10 @@ export function useGameEngine(): GameEngineHook {
 
     if (!isTerminalTransition) return;
 
-    const { records, newBests } = recordRunEnd(state);
+    // 030 — count the run only if its ending was saved. Otherwise a reload restores
+    // the last good (pre-ending) snapshot, the run ends again, and is counted twice.
+    // The recap is still computed, so the end screen looks the same.
+    const { records, newBests } = recordRunEnd(state, { persist: lastSaveOkRef.current });
     const won = state.endlessMode || curr === 'season_4_won';
     const seasonReached = getSeasonForDay(state.currentDay, ECONOMY).number;
     setEndOfRunRecap({
