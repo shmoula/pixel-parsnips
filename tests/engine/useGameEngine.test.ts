@@ -79,6 +79,16 @@ describe('useGameEngine — localStorage persistence (US5)', () => {
     expect(saved.state.currentDay).toBe(2);
   });
 
+  it('keeps playing when the save write throws (030 — itch.io iframe with storage blocked)', () => {
+    const { result } = renderHook(() => useGameEngine());
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Access is denied for this document.', 'SecurityError');
+    });
+    expect(() => act(() => { result.current.buySeed('radish', 1); })).not.toThrow();
+    expect(() => act(() => { result.current.nextDay(); })).not.toThrow();
+    expect(result.current.state.currentDay).toBe(2);
+  });
+
   it('saves state to localStorage after buySeed', () => {
     const { result } = renderHook(() => useGameEngine());
 
@@ -633,6 +643,36 @@ describe('useGameEngine — endOfRunRecap (007)', () => {
 
     expect(result.current.endOfRunRecap).toBeNull();
     expect(loadRecords().totalRunsCompleted).toBe(1); // still there
+  });
+
+  it('counts a run once even when its ending failed to save and the page reloads (030)', () => {
+    // The game save runs out of quota while the much smaller records write fits.
+    const nearBankrupt = { ...initialGameState(), coinBalance: 0, currentDay: 5 };
+    localStorage.setItem('pixel-parsnips-state', JSON.stringify({ schemaVersion: SCHEMA_VERSION, state: nearBankrupt }));
+    const realSetItem = Storage.prototype.setItem;
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key === 'pixel-parsnips-state') throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      return realSetItem.call(this, key, value);
+    });
+    try {
+      const first = renderHook(() => useGameEngine());
+      act(() => first.result.current.nextDay());
+      expect(first.result.current.state.phase).toBe('bankrupt');
+      // The end screen still gets its recap; only the records write is held back,
+      // because the save that proves this run ended did not land.
+      expect(first.result.current.endOfRunRecap).not.toBeNull();
+      expect(loadRecords().totalRunsCompleted).toBe(0);
+      first.unmount();
+    } finally {
+      spy.mockRestore();
+    }
+
+    // Reload: the last good save is the pre-bankruptcy snapshot. Saving works now.
+    const second = renderHook(() => useGameEngine());
+    expect(second.result.current.state.phase).toBe('playing');
+    act(() => second.result.current.nextDay());
+    expect(second.result.current.state.phase).toBe('bankrupt');
+    expect(loadRecords().totalRunsCompleted).toBe(1);
   });
 
   // TODO: assert recap does not fire on season_passed/season_failed

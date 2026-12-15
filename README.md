@@ -40,6 +40,7 @@ Open the local dev URL printed by Vite (typically `http://localhost:5173`).
 
 - `npm run dev` — start the dev server
 - `npm run build` — type-check and build for production
+- `npm run build:itch` — build the itch.io HTML5 zip (relative paths) into `release/`; see [docs/itch-build.md](docs/itch-build.md)
 - `npm run preview` — preview the production build locally
 - `npm run lint` — run ESLint
 - `npm test` — run the test suite once

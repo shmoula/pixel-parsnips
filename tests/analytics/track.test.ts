@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { capture, init, optOutCapturing, optInCapturing } = vi.hoisted(() => ({
+const { capture, init, register, optOutCapturing, optInCapturing } = vi.hoisted(() => ({
   capture: vi.fn(),
   init: vi.fn(),
+  register: vi.fn(),
   optOutCapturing: vi.fn(),
   optInCapturing: vi.fn(),
 }));
@@ -11,6 +12,7 @@ vi.mock('posthog-js', () => ({
   default: {
     init,
     capture,
+    register,
     opt_out_capturing: optOutCapturing,
     opt_in_capturing: optInCapturing,
   },
@@ -23,10 +25,12 @@ beforeEach(() => {
   localStorage.clear();
   capture.mockClear();
   init.mockClear();
+  register.mockClear();
   optOutCapturing.mockClear();
   optInCapturing.mockClear();
   __resetAnalyticsForTests();
   Object.defineProperty(window.navigator, 'doNotTrack', { value: null, configurable: true });
+  Object.defineProperty(window.navigator, 'webdriver', { value: false, configurable: true });
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -76,6 +80,30 @@ describe('initAnalytics', () => {
     expect(payload.anonymous_player_id).toBeTruthy();
     expect(payload.session_id).toBeTruthy();
     expect(payload.device_type).toBe('desktop');
+  });
+});
+
+describe('traffic super-property (030 D5)', () => {
+  it('registers traffic once posthog is initialised, before page_loaded', async () => {
+    vi.stubEnv('VITE_POSTHOG_KEY', 'phc_test');
+    await initAnalytics();
+    expect(register).toHaveBeenCalledTimes(1);
+    expect(register).toHaveBeenCalledWith({ traffic: 'dev' }); // jsdom runs on localhost
+    expect(register.mock.invocationCallOrder[0]).toBeLessThan(capture.mock.invocationCallOrder[0]);
+  });
+
+  it('tags an automated browser as automation without dropping its events', async () => {
+    vi.stubEnv('VITE_POSTHOG_KEY', 'phc_test');
+    Object.defineProperty(window.navigator, 'webdriver', { value: true, configurable: true });
+    await initAnalytics();
+    expect(register).toHaveBeenCalledWith({ traffic: 'automation' });
+    expect(capture.mock.calls.filter(([name]) => name === 'page_loaded')).toHaveLength(1);
+  });
+
+  it('registers nothing when analytics stays off', async () => {
+    vi.stubEnv('VITE_POSTHOG_KEY', '');
+    await initAnalytics();
+    expect(register).not.toHaveBeenCalled();
   });
 });
 

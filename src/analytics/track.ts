@@ -14,6 +14,7 @@ import {
   type AnalyticsEventName,
   type EventPropsMap,
 } from './events';
+import { detectTraffic } from './traffic';
 
 let initialized = false;
 let enabled = false;
@@ -57,6 +58,11 @@ export function initAnalytics(): Promise<void> {
         respect_dnt: true,
         bootstrap: { distinctID: id },
       });
+      // 030 (D5) — a super-property, so PostHog's own events carry it too and the
+      // project's test-account filter (`traffic = prod`) works on any insight.
+      // Re-registered every init: the persisted value never outlives a change of
+      // context (e.g. the same origin opened later by an automated browser).
+      ph.register({ traffic: detectTraffic() });
 
       appVersion = cfg.appVersion;
       globals = buildGlobalProps(id);

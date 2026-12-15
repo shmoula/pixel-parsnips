@@ -61,6 +61,14 @@ describe('recordRunEnd', () => {
     expect(newBests.has('mostDisastersSurvived')).toBe(true);
   });
 
+  it('with persist: false, returns the same recap but writes nothing (030)', () => {
+    const state = freshState({ currentDay: 25, peakBalance: 180, disastersSurvived: 2, phase: 'bankrupt' });
+    const { records, newBests } = recordRunEnd(state, { persist: false });
+    expect(records.totalRunsCompleted).toBe(1);
+    expect(newBests.has('bestDaysSurvived')).toBe(true);
+    expect(localStorage.getItem(RECORDS_KEY)).toBeNull();
+  });
+
   it('writes the record back to localStorage', () => {
     const state = freshState({ currentDay: 25, peakBalance: 180, disastersSurvived: 2, phase: 'bankrupt' });
     recordRunEnd(state);

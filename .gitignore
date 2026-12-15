@@ -16,6 +16,10 @@ AGENTS.md
 node_modules
 dist
 dist-ssr
+# 030 — itch.io HTML5 build output and its upload zip (root only:
+# docs/screenshots/release/ is tracked)
+/dist-itch
+/release
 *.local
 
 coverage
