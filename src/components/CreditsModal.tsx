@@ -65,8 +65,11 @@ export function CreditsModal({ onClose }: { onClose: () => void }) {
           </a>
         </Section>
 
-        <Section heading="Backdrop, props and shop texture">
-          Original work by Vaclav Balak.
+        {/* 031 — matches the itch.io page's AI disclosure: these six files
+            (src/assets/decor/* and src/assets/ui/wood_planks.webp) are AI-generated. */}
+        <Section heading="Background and shop textures">
+          AI-generated (grass, flowers, stones, soil and wood planks). None of them is
+          gameplay art.
         </Section>
 
         <Section heading="Font">

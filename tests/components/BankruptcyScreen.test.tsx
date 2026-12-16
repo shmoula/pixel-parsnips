@@ -289,3 +289,34 @@ describe('BankruptcyScreen — 029 new-best badge on its own line', () => {
     expect(screen.getAllByLabelText('new personal best')).toHaveLength(3);
   });
 });
+
+describe('BankruptcyScreen — 031 Restart on the first screen', () => {
+  // jsdom has no layout, so these pin the structure that keeps Restart on screen:
+  // measured in a browser, the bar holds Restart at y≈611 of 667 (phone) and
+  // y≈664 of 720 (itch.io embed) instead of ~1150 in flow.
+  it('pins the echo and Restart in a sticky bar at the bottom of the viewport', () => {
+    renderScreen();
+    const bar = screen.getByTestId('restart-bar');
+    expect(bar).toHaveClass('sticky', 'bottom-0');
+    expect(within(bar).getByRole('button', { name: /restart game/i })).toBeInTheDocument();
+    // 025 — the echo and Restart still read together.
+    expect(within(bar).getByText(/told you\. again\?/i)).toBeInTheDocument();
+  });
+
+  it('keeps Replay tutorial in flow, after the bar, so the pinned bar stays small', () => {
+    renderScreen();
+    const bar = screen.getByTestId('restart-bar');
+    const replay = screen.getByRole('button', { name: /replay tutorial/i });
+    expect(within(bar).queryByRole('button', { name: /replay tutorial/i })).toBeNull();
+    expect(bar.compareDocumentPosition(replay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('leaves the home link, the stats and the insight ahead of the bar', () => {
+    renderScreen();
+    const bar = screen.getByTestId('restart-bar');
+    const homeLink = screen.getByRole('link', { name: /more small games that end/i });
+    const insight = screen.getByText('Insight');
+    expect(homeLink.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(insight.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
