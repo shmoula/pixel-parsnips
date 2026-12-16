@@ -20,9 +20,15 @@ describe('CreditsModal', () => {
     expect(link).toHaveAttribute('target', '_blank');
   });
 
-  it('credits the original art, the font and the audio', () => {
+  it('discloses the AI-generated textures, and credits the font and the audio', () => {
     render(<CreditsModal onClose={() => {}} />);
-    expect(screen.getByText(/Original work by Vaclav Balak/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Background and shop textures' })).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /AI-generated \(grass, flowers, stones, soil and wood planks\)\. None of them is gameplay art\./,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Original work/i)).not.toBeInTheDocument();
     expect(screen.getByText(/Press Start 2P/)).toBeInTheDocument();
     expect(screen.getByText(/SIL Open Font License/i)).toBeInTheDocument();
     expect(screen.getByText(/Synthesised in-browser/i)).toBeInTheDocument();
